@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CATEGORIES, type Listing } from "../lib/listings";
 import { buttonClass } from "../components/ui";
-import { saveListing, uploadImage, type ListingInput, type PhotoInput } from "./actions";
+import { saveListing, type ListingInput, type PhotoInput } from "./actions";
+import { uploadPhoto } from "./_lib/photo";
 import { blocksToText } from "./_lib/format";
 import Thumb from "./Thumb";
 
@@ -16,25 +17,6 @@ type Photo = {
   error?: string;
   input?: PhotoInput;
 };
-
-const MAX_EDGE = 2000; // px, longest side after resizing
-
-/** Resize in the browser and re-encode as WebP (JPEG where the browser can't), so uploads stay small. */
-async function prepare(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const encode = (type: string, q: number) => new Promise<Blob | null>((r) => canvas.toBlob(r, type, q));
-  const webp = await encode("image/webp", 0.82);
-  if (webp?.type === "image/webp") return webp;
-  const jpeg = await encode("image/jpeg", 0.85);
-  if (!jpeg) throw new Error("encode failed");
-  return jpeg;
-}
 
 const field = "min-h-12 w-full border border-ink/20 bg-white px-3 text-base text-ink outline-none focus:border-navy";
 const label = "flex flex-col gap-2 text-sm font-medium text-ink";
@@ -68,16 +50,9 @@ export default function ListingForm({ listing }: { listing?: Listing }) {
     await Promise.all(
       Array.from({ length: 3 }, async () => {
         for (let e = queue.shift(); e; e = queue.shift()) {
-          try {
-            const blob = await prepare(e.file);
-            const form = new FormData();
-            form.append("file", blob, blob.type === "image/webp" ? "photo.webp" : "photo.jpg");
-            const res = await uploadImage(form);
-            if ("error" in res) update(e.photo.id, { state: "error", error: res.error });
-            else update(e.photo.id, { state: "ready", input: { kind: "upload", token: res.token } });
-          } catch {
-            update(e.photo.id, { state: "error", error: "Couldn't read this photo. Try a JPEG." });
-          }
+          const res = await uploadPhoto(e.file);
+          if ("error" in res) update(e.photo.id, { state: "error", error: res.error });
+          else update(e.photo.id, { state: "ready", input: { kind: "upload", token: res.token } });
         }
       }),
     );

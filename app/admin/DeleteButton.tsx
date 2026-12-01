@@ -1,10 +1,16 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { deleteListing } from "./actions";
 
 /** Two-step delete (click, then confirm) instead of a browser confirm() dialog. */
-export default function DeleteButton({ slug, title }: { slug: string; title: string }) {
+export default function DeleteButton({
+  title,
+  action,
+}: {
+  title: string;
+  /** A server action; it redirects on success and returns { error } on failure. */
+  action: () => Promise<{ error: string } | undefined>;
+}) {
   const [armed, setArmed] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
@@ -25,7 +31,7 @@ export default function DeleteButton({ slug, title }: { slug: string; title: str
         aria-label={`Confirm deleting ${title}`}
         onClick={() =>
           start(async () => {
-            const res = await deleteListing(slug);
+            const res = await action();
             if (res?.error) setError(res.error);
           })
         }

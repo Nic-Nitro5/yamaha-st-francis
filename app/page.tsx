@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import Testimonials from "./components/Testimonials";
+import Awards from "./components/Awards";
+import News from "./components/News";
 import ContactForm from "./components/ContactForm";
 import { ArrowUpRight } from "./components/icons";
 import { CountUp } from "./components/Motion";
@@ -8,6 +10,7 @@ import { Lines } from "./components/Lines";
 import { ButtonLink, SectionLabel, TextLink } from "./components/ui";
 import { ADDRESS, CONTACTS, mailtoHref, telHref } from "./lib/site";
 import { delay } from "./lib/motion";
+import { newsPosts } from "./lib/news";
 
 const RANGE = [
   {
@@ -136,7 +139,7 @@ export default function Home() {
 
       {/* 01 WELCOME */}
       <section id="about" className="gutter scroll-mt-20 pt-20 lg:pt-28">
-        <div className="mx-auto max-w-7xl border-b border-ink/10 pb-20 lg:pb-24">
+        <div className="mx-auto max-w-7xl pb-20 lg:pb-24">
           <SectionLabel n="01">Welcome to St Francis Bay Yamaha</SectionLabel>
           <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-12">
             <h2 data-reveal="lines" className={`${H2} text-brand`}>
@@ -160,10 +163,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 02 RANGE */}
+      {/* 02 AWARDS */}
+      <Awards />
+
+      {/* 03 RANGE */}
       <section id="range" className="gutter scroll-mt-20 py-20 lg:py-24">
         <div className="mx-auto max-w-7xl">
-          <SectionLabel n="02">Find your next adventure</SectionLabel>
+          <SectionLabel n="03">Find your next adventure</SectionLabel>
           <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
             <h2 data-reveal="lines" className={`${H2} text-brand`}>
               <Lines lines={["Built for your", "kind of blue."]} />
@@ -207,7 +213,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 03 SERVICES */}
+      {/* 04 SERVICES */}
       <section id="services" className="grid scroll-mt-16 bg-navy text-white lg:grid-cols-[1fr_1.1fr]">
         <div className="relative aspect-[4/3] overflow-hidden sm:aspect-[16/10] lg:aspect-auto lg:min-h-full">
           <div className="parallax absolute inset-0">
@@ -231,7 +237,7 @@ export default function Home() {
         </div>
 
         <div className="px-5 py-20 sm:px-6 lg:px-16 lg:py-24 xl:pl-20 xl:pr-24">
-          <SectionLabel n="03" light>
+          <SectionLabel n="04" light>
             Expertise you can trust
           </SectionLabel>
           <h2 data-reveal="lines" className={`${H2} mt-6`}>
@@ -270,7 +276,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 04 BACKYARD */}
+      {/* 05 BACKYARD */}
       <section className="relative overflow-hidden bg-navy text-white">
         <div className="parallax absolute inset-0">
           <Image
@@ -284,7 +290,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-t from-navy/95 via-navy/60 to-navy/40 md:bg-gradient-to-r md:from-navy/90 md:via-navy/55 md:to-transparent" />
         <div className="gutter relative mx-auto flex min-h-[600px] max-w-7xl flex-col justify-between py-20 lg:min-h-[680px]">
           <div>
-            <SectionLabel n="04" light>
+            <SectionLabel n="05" light>
               This is our backyard
             </SectionLabel>
             <h2 data-reveal="lines" className={`${H2} mt-8 leading-[1.05]`}>
@@ -304,13 +310,16 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 06 NEWS & EVENTS (hidden when there are no posts) */}
+      <News posts={newsPosts()} />
+
       <Testimonials />
 
-      {/* 05 CONTACT */}
+      {/* 07 CONTACT */}
       <section id="contact" className="gutter scroll-mt-16 bg-brand py-20 text-white lg:py-28">
         <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1fr_1.15fr] lg:gap-24">
           <div>
-            <SectionLabel n="05" light>
+            <SectionLabel n="07" light>
               Let&apos;s get you on the water
             </SectionLabel>
             <h2 data-reveal="lines" className={`${H2} mt-6 lg:text-[60px]`}>

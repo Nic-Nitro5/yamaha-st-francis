@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CATEGORIES, categoryLabel, formatPrice, type Category, type Listing } from "../lib/listings";
+import { deleteListing } from "./actions";
 import DeleteButton from "./DeleteButton";
 import Thumb from "./Thumb";
 
@@ -112,7 +113,7 @@ export default function ListingTable({ rows }: { rows: Row[] }) {
                   <Link href={href} className="flex min-h-11 items-center px-3 text-sm text-ink hover:text-brand">
                     Edit
                   </Link>
-                  <DeleteButton slug={l.slug} title={l.title} />
+                  <DeleteButton title={l.title} action={() => deleteListing(l.slug)} />
                 </div>
               </li>
             );

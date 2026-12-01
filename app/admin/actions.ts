@@ -1,10 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { randomUUID } from "node:crypto";
 import { CATEGORIES, type Category, type Listing } from "../lib/listings";
+import type { NewsPost } from "../lib/news";
 import { checkPassword, endSession, requireAdmin, startSession } from "./_lib/auth";
 import { parseAmount, slugify, textToBlocks } from "./_lib/format";
-import { mutate, uploadImage as storeUpload } from "./_lib/store";
+import { mutate, mutateNews, uploadImage as storeUpload } from "./_lib/store";
 
 // ---------------------------------------------------------------- Session
 
@@ -141,7 +143,7 @@ export async function saveListing(input: ListingInput): Promise<{ error: string 
         .join(", ");
 
       return {
-        listings: next,
+        items: next,
         add,
         remove: orphaned(removed, next),
         message: `content: ${existing ? "update" : "add"} ${listing.title}${photoNote ? ` (${photoNote})` : ""}`,
@@ -166,7 +168,7 @@ export async function deleteListing(slug: string): Promise<{ error: string } | u
       const next = listings.filter((l) => l.slug !== slug);
       const remove = orphaned(target.images, next);
       return {
-        listings: next,
+        items: next,
         add: [],
         remove,
         message: `content: remove ${target.title} (-${remove.length} photo(s))`,
@@ -178,6 +180,109 @@ export async function deleteListing(slug: string): Promise<{ error: string } | u
     return { error: "Deleting failed. Try again in a minute." };
   }
   redirect(`/admin?deleted=${encodeURIComponent(title)}`);
+}
+
+// ---------------------------------------------------------------- News & events
+
+export type NewsInput = {
+  /** Set when editing. */
+  id?: string;
+  title: string;
+  description: string;
+  /** The current image, or a new upload with its size in pixels. */
+  image: { kind: "existing"; src: string } | { kind: "upload"; token: string; width: number; height: number } | null;
+};
+
+const NEWS = "/images/news/";
+
+export async function saveNews(input: NewsInput): Promise<{ error: string } | undefined> {
+  await requireAdmin();
+  const title = input.title.trim().replace(/\s+/g, " ");
+  const description = input.description
+    .replace(/\r\n?/g, "\n")
+    .trim()
+    .replace(/\n{3,}/g, "\n\n");
+  if (title.length > 120) return { error: "Keep the title under 120 characters." };
+  if (description.length > 3000) return { error: "Keep the description under 3,000 characters." };
+  if (!input.image) return { error: "Add an image." };
+  const img = input.image;
+  if (img.kind === "upload" && ![img.width, img.height].every((n) => Number.isInteger(n) && n > 0 && n <= 10000)) {
+    return { error: "Invalid photo upload." };
+  }
+
+  let id = input.id;
+  try {
+    await mutateNews((posts) => {
+      const existing = input.id ? posts.find((p) => p.id === input.id) : undefined;
+      if (input.id && !existing) throw new UserError("This post was deleted by someone else.");
+      if (!existing) {
+        const taken = new Set(posts.map((p) => p.id));
+        const base = title ? slugify(title) : "post";
+        id = base;
+        while (taken.has(id)) id = `${base}-${randomUUID().slice(0, 6)}`;
+      }
+
+      const add: { path: string; token: string }[] = [];
+      let image: Pick<NewsPost, "image" | "width" | "height" | "alt">;
+      if (img.kind === "existing") {
+        if (!existing || existing.image !== img.src) throw new UserError("The image went missing. Reload and try again.");
+        image = { image: existing.image, width: existing.width, height: existing.height, alt: existing.alt };
+      } else {
+        const [token, ext] = img.token.split(":");
+        if (ext !== "webp" && ext !== "jpg") throw new UserError("Invalid photo upload.");
+        const src = `${NEWS}${id}-${Date.now().toString(36)}.${ext}`;
+        add.push({ path: repoPath(src), token });
+        image = { image: src, width: img.width, height: img.height };
+      }
+
+      const post: NewsPost = {
+        id: id!,
+        title,
+        description,
+        ...image,
+        date: existing?.date ?? new Date().toISOString().slice(0, 10),
+      };
+      if (!post.alt) delete post.alt;
+
+      const next = existing ? posts.map((p) => (p.id === id ? post : p)) : [post, ...posts];
+      const old = existing && existing.image !== post.image ? existing.image : undefined;
+      const remove = old?.startsWith(NEWS) && !next.some((p) => p.image === old) ? [repoPath(old)] : [];
+      return {
+        items: next,
+        add,
+        remove,
+        message: `content: ${existing ? "update" : "add"} news post ${title || id}`,
+      };
+    });
+  } catch (e) {
+    if (e instanceof UserError) return { error: e.message };
+    console.error(e);
+    return { error: "Saving failed. Nothing was changed. Try again in a minute." };
+  }
+  redirect(`/admin?newsSaved=${encodeURIComponent(id!)}#news`);
+}
+
+export async function deleteNews(id: string): Promise<{ error: string } | undefined> {
+  await requireAdmin();
+  try {
+    await mutateNews((posts) => {
+      const target = posts.find((p) => p.id === id);
+      if (!target) throw new UserError("That post is already gone.");
+      const next = posts.filter((p) => p.id !== id);
+      const used = next.some((p) => p.image === target.image);
+      return {
+        items: next,
+        add: [],
+        remove: target.image.startsWith(NEWS) && !used ? [repoPath(target.image)] : [],
+        message: `content: remove news post ${target.title || target.id}`,
+      };
+    });
+  } catch (e) {
+    if (e instanceof UserError) return { error: e.message };
+    console.error(e);
+    return { error: "Deleting failed. Try again in a minute." };
+  }
+  redirect("/admin?newsDeleted=1#news");
 }
 
 class UserError extends Error {}
