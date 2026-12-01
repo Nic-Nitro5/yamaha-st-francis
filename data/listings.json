@@ -511,34 +511,6 @@
     ]
   },
   {
-    "slug": "seadoo-speedster-150hp-supercharged",
-    "title": "Seadoo Speedster 150hp supercharged",
-    "category": "waverunners",
-    "status": "available",
-    "year": null,
-    "price": 169999,
-    "wasPrice": null,
-    "order": 96,
-    "sourceUrl": "https://www.stfrancisbayyamaha.com/boat-sales/p/40hp-yamaha-2-stroke-f5fdz-8g6ns-5kgdj-j7t9t-f627p-5gcmp-m8cmd-5meck-kyanx",
-    "description": [
-      {
-        "type": "p",
-        "text": "Seadoo Speedster 150hp supercharged."
-      },
-      {
-        "type": "p",
-        "text": "102 hours"
-      },
-      {
-        "type": "p",
-        "text": "Includes new trailer"
-      }
-    ],
-    "images": [
-      "/images/stock/seadoo-speedster-150hp-supercharged/1.webp"
-    ]
-  },
-  {
     "slug": "suzumar-3m-rubber-duck-with-15hp",
     "title": "Suzumar 3m Rubber Duck with 15Hp",
     "category": "boats",
