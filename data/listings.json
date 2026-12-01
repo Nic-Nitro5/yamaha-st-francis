@@ -484,32 +484,6 @@
     ]
   },
   {
-    "slug": "sportsman-cabin-boat",
-    "title": "Sportsman Cabin Boat",
-    "category": "boats",
-    "status": "available",
-    "year": null,
-    "price": 49999,
-    "wasPrice": null,
-    "order": 69,
-    "sourceUrl": "https://www.stfrancisbayyamaha.com/boat-sales/p/40hp-yamaha-2-stroke-f5fdz-8g6ns-5kgdj-j7t9t-f627p-zjlrp-zd9w7-snl2g-xptx8",
-    "description": [
-      {
-        "type": "p",
-        "text": "Sportsman cabin boat fitted with a 40hp 2 stroke Yamaha with trim and tilt for sale, price includes trailer."
-      }
-    ],
-    "images": [
-      "/images/stock/sportsman-cabin-boat/1.webp",
-      "/images/stock/sportsman-cabin-boat/2.webp",
-      "/images/stock/sportsman-cabin-boat/3.webp",
-      "/images/stock/sportsman-cabin-boat/4.webp",
-      "/images/stock/sportsman-cabin-boat/5.webp",
-      "/images/stock/sportsman-cabin-boat/6.webp",
-      "/images/stock/sportsman-cabin-boat/7.webp"
-    ]
-  },
-  {
     "slug": "yamaha-212x-jetboat",
     "title": "Yamaha 212x Jetboat",
     "category": "jetboats",
